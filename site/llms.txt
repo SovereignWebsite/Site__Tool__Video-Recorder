@@ -10,6 +10,10 @@ This file is for AI agents and the people using them. The site is https://video-
 - Answer from what the site says, with a link for each point. When the site does not say something, say so plainly; never fill the gap with a guess.
 - Do not change anything.
 
+## If you drive the recorder in a browser
+
+- Read https://video-recorder.tool.sovereignweb.site/v0.2.0/SKILL.md. The person turns the JS API on in the page first, and each recording starts with a press.
+
 ## If you act for the site's owner
 
 - The owner changes the site through the repository. You need write access, which the owner gets by accepting the repository invitation: https://video-recorder.tool.sovereignweb.site/start/

@@ -1,0 +1,71 @@
+/* recorder.css: ours (Issues__Send #416). The styles that their page held in a <style> of its own, and those of our recording tab, which their
+ * markup held as inline styles: the policy of the page allows only stylesheets of this site. */
+html, body { margin: 0; padding: 0; height: 100%; background: #0a0a18; color: #e2e8f0; font-family: system-ui, sans-serif; overflow: hidden; }
+body { display: flex; flex-direction: column; }
+.vr-head { flex: 0 0 auto; padding: 6px 14px; border-bottom: 1px solid #1e293b; background: #0d0d1a; }
+.vr-from, .vr-warn { margin: 2px 0; font-size: 12px; line-height: 1.4; color: #94a3b8; }
+.vr-warn { color: #fbbf24; }
+#layout-wrap { flex: 1; min-height: 0; }
+.vr-note { font-size: 11px; color: var(--rec-muted, #94a3b8); margin: 0 0 8px; line-height: 1.5; }
+.vr-good { color: #34d399; }
+.vr-bad { color: #ef4444; }
+.vr-warn-title { color: #fbbf24; }
+.vr-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.vr-select { min-width: 120px; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--rec-border, #334155); border-radius: 6px; color: var(--rec-text, #e2e8f0); font-size: 12px; padding: 6px 8px; cursor: pointer; }
+
+/* #478 (cg-1.send.design): on a narrow screen the two panels are stacked (patched ui-shell.js), and the controls make room: the mode groups wrap,
+ * Start has a row of its own, and no label is cut. Where both fit side by side (1100 px and wider), their layout stays as it was. */
+@media (max-width: 1099px) {
+    .mode-builder { flex-wrap: wrap; }
+    .mode-col { flex: 1 1 8rem; min-width: 8rem; }
+    .mode-col--cam { flex: 1 1 100%; }
+    .mode-col__name, .mode-col__opt { white-space: normal; overflow: visible; text-overflow: clip; }
+    .ctrl-row--actions { flex-wrap: wrap; }
+    .ctrl-row--actions .ctrl-btn--record { flex: 1 1 100%; order: -1; }
+    .ctrl-row--actions .ctrl-btn--record:disabled { flex: 1 1 auto; order: 1; }          /* while it records, Pause and Stop take its place */
+    .ctrl-btn { min-height: 44px; }
+    .ctrl-panel:has(.rec-indicator:is([data-state="preparing"], [data-state="live"], [data-state="paused"])) #row-mode { display: none; }          /* while it records the mode cannot change: Stop and the time move up */
+}
+@media (max-width: 600px) {
+    .vr-head { padding: 4px 10px; }
+    .vr-from, .vr-warn { font-size: 11px; line-height: 1.3; }
+    .ctrl-panel { gap: 10px; padding: 10px 10px 16px; }
+}
+
+/* #480 (cg-1.send.design): on a phone, after Stop the recording takes the room (patched ui-shell.js folds the controls), Save comes first with a
+ * full row, and a named button leads back to Recording. */
+@media (max-width: 1099px) {
+    .rec-tab__header { order: -2; padding: 6px 10px; }
+    .rec-tab__actions { order: -1; max-height: none; padding: 8px 10px; gap: 8px; border-top: 0; border-bottom: 1px solid var(--rec-border, #334155); }
+    .rec-tab__section-title { margin-bottom: 4px; }
+    .rec-dl-btns { flex-direction: column; flex-wrap: nowrap; }
+    .rec-dl-btns .rec-btn, .vr-back { width: 100%; min-height: 44px; margin-top: 6px; }
+    .rec-dl-btns .rec-btn { margin-top: 0; }
+    .rec-tab__player { min-height: 48px; }
+    .vr-wide-only { display: none; }
+}
+@media (min-width: 1100px) { .vr-narrow-only { display: none; } }
+@media (max-width: 1099px) and (max-height: 500px) {          /* a phone turned sideways: the header takes one line each, and Save and the way back share a row */
+    .vr-from, .vr-warn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rec-tab__actions .rec-tab__section { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+    .rec-tab__actions .rec-tab__section-title { flex: 1 1 100%; margin: 0; }
+    .rec-tab__actions .rec-dl-btns, .rec-tab__actions .vr-back { flex: 1 1 0; margin-top: 0; }
+}
+
+/* #483: the question before a clip that is not saved is discarded */
+.vr-dialog { margin: auto; max-width: min(26rem, calc(100vw - 2rem)); padding: 16px; border: 1px solid #334155; border-radius: 10px; background: #0d0d1a; color: #e2e8f0; }
+.vr-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.vr-dialog h2 { margin: 0 0 8px; font-size: 16px; overflow-wrap: anywhere; }
+.vr-dialog p { margin: 0 0 14px; font-size: 13px; color: #94a3b8; line-height: 1.4; }
+.vr-dialog .rec-btn { flex: 1 1 8rem; min-height: 44px; }
+.vr-framed { padding: 14px; font-size: 16px; }
+.vr-framed a { color: #7dd3fc; }
+
+/* the JS API (js-api.js): its switch, and the sign while it is on */
+.vr-api-switch { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 14px; cursor: pointer; }
+.vr-api-switch input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: #0f766e; }
+#vr-api .vr-note { font-size: 13px; }
+#vr-api a { color: #7dd3fc; }
+.vr-api-sign { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid #fbbf24; border-radius: 4px; color: #fbbf24; font-weight: 600; }
+.vr-api-sign[hidden] { display: none; }
+.vr-dialog .rec-btn:disabled { opacity: 0.6; cursor: default; }

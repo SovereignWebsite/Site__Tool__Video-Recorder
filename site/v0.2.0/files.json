@@ -1,0 +1,42 @@
+{
+ "version": "v0.2.0",
+ "licence": "Apache-2.0",
+ "source": [
+  "https://github.com/the-cyber-boardroom/SGraph-AI__Tools at a905a5cae8498d3f104234353b229c4c5c0af6e5, Video Recorder v0.1.64",
+  "https://github.com/SovereignWebsite/Site__Tool__Video-Recorder, v0.1.0 and what changed since"
+ ],
+ "sha256": {
+  "SKILL.md": "ef4b15e2517b7881ebae928e1bd37a3a2cc5aa89bf554fe1392911061930c869",
+  "api/recorder-events.js": "ac2b8803f302348ac0959ae575ce335ffe892d41eb74093f544befec624b113d",
+  "app/js-api.js": "a166cdbb04c7ee619990b8df88d072e46516d383172a190c3e9c0f43d2c05f98",
+  "app/known.js": "4b63514bb7796c118207c54e3fa6568040a7706fecdde6695463181663df8bcf",
+  "app/markup.js": "c1cf1b677bd831628e95e436ecfbf8bc2cc2d430ba6bf4eb05dced9171d85e87",
+  "app/recorder-api.js": "5ad612f83b1e01c7cfa48fd775f904d48b40a758afeceb4aa710e7fb1afad89c",
+  "app/recorder.css": "9e4953d299d60cccfd471f446027bf9331596c2884ece926dd01213523601670",
+  "app/sg-component.js": "dfb898f65f5f4e96211ce86c5e11c06d48724b9bdf21da54628c1f2f560933c2",
+  "app/ticker-worker.js": "25ddd92a6f760809fecdbb030c19ae68fff8d672f6cbd2d5c97f578b54558fbd",
+  "app/ui-recording-tab.js": "adae980aa068faf24e64702466d04567ec8f531c2eebe57f676bde500ef205aa",
+  "engines/sg-audio-viz/sg-audio-viz-draw.js": "af3022f5a3c064966671c4bf19f183088ffea29b2fa184f7c60bac658776b95e",
+  "engines/sg-audio-viz/sg-audio-viz.js": "4eba02d5b42729c6541087cf3a6b5f45188088bf1702588ca19c2a6706ca73cb",
+  "engines/sg-capture/sg-capture.js": "2304b2d0d641da13293184ac775d4556c99de448acdbc0342070c7a337f8e67c",
+  "engines/sg-layout/sg-layout-events.js": "5917241a82a59db6b91135c696f252146e6178978dddf1dbfaefc94ece8ef966",
+  "engines/sg-layout/sg-layout.css": "661d58f99ad2f06b985ec46fbee5f03fcd55efcd67cbc451a51aa259a87daa11",
+  "engines/sg-layout/sg-layout.js": "c4dbfeac95bf5c7e0b3c33a5f2812764494b782597ab6e66c6c0518c2ba5478e",
+  "engines/sg-recorder/camera-warmup.js": "6fa6d512c8a137f17dea44776e20f3ce5ae24372b7318ed89d5a93c3a902fe65",
+  "engines/sg-recorder/merge-infographic.js": "f9f54a3fb9d69e3dfbe18cae0e1dd6b122757bbcebcc82bc8691244908705308",
+  "engines/sg-recorder/merge-vertical.js": "5c1cef04d6f8e7863f0c6183f0410421009def86e6722bcf0afb71294399f996",
+  "engines/sg-recorder/recorder-events.js": "df36934c6bce1e986e8ad6d6af22bf8e5d1b925a7145add30f424f15c01abdbd",
+  "engines/sg-recorder/recorder-pipeline.js": "b11f004546a5bd45634060e9c6077cb64be68b9a19ec70e0f6d2bf05705d56a6",
+  "engines/sg-recorder/recorder-state.js": "6238dda8c4b177085d0c43cee75691eff6885ffa08318f6b0468ed80794e435b",
+  "engines/sg-recording-size/sg-recording-size.js": "8f211cdf5167a304524fc73cfcb49f4f629e58971eb0b01255b858d24fcea88f",
+  "engines/sg-video-player/sg-video-player.js": "62b2459a67ab0b918be5b0601f15fa59ddc0183e4ec1f1395460efcc92283291",
+  "engines/sg-video-recorder/sg-video-recorder.js": "273c1f52e35e73d765103e39a2fa33313706c772d956ad97bfaf7419974c8ecb",
+  "index.html": "e72d4914844fa1d3647cd3b49445f34010db081e9c03a8b2091ce86c5ae0cee3",
+  "styles/controls.css": "80cb65ff61ea425d15ef4d98052340d170de3f160509c8867cdedd272af1387d",
+  "styles/preview.css": "b85e9e299379d528c346c5aad1658cd5920973abba2ef080de4fd4f92ee581a2",
+  "styles/recorder.css": "db1cd760437b32bba1d5872acb9ab03e90856720ec85cbb6fdf4f48805f05f18",
+  "ui/ui-controls.js": "2fd14de317f5abb6e47e2ead012dabd07c176a03afc24d9e8db9d4ea5de87c61",
+  "ui/ui-rec-indicator.js": "aab61bb0604fbb14902057a48b77c54219ec54102a8db8effd194984bd8c467f",
+  "ui/ui-shell.js": "171ac0a5b9af58c50211e4f98d2c9c82b1f57aec209f59d4f2b935d65ec63779"
+ }
+}
