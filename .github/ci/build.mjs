@@ -91,4 +91,30 @@ walk('_site');
 // a site without it builds as before. cl-1.google.conductor, Site__Template__Health-Check 32e5b42, 13 Dec 2026.
 const stamper = resolve('tools/stamp-assets.mjs');
 const stamped = existsSync(stamper) ? (await import(pathToFileURL(stamper).href)).stampAssets('_site') : null;
+// A release is a folder such as v0.1.0/ with a files.json ({ sha256: { file: hash } }). Websites pin it by those hashes, so it goes out byte for byte: no bar, no chip, no ?v=.
+// The build stops when a file is not as in the list, or is not in it; and when a release is not as in the commit that first added its files.json, or is gone. A correction is a new version.
+// What this does not see is a git history that was written again: the rules of the branch (no force push, no deletion) are for that.
+const RELEASE = /(^|\/)v\d+\.\d+\.\d+\/files\.json$/, git = (...a) => execFileSync('git', ['-c', 'core.quotePath=off', ...a], { encoding: 'utf8', maxBuffer: 2 ** 28, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+const stop = (p, why) => { console.error(`::error::${p}: ${why}`); process.exit(1); };
+const lists = readdirSync('site', { recursive: true }).map((f) => `site/${f}`.replaceAll('\\', '/')).filter((f) => RELEASE.test(f));
+let inGit = true; try { git('rev-parse', 'HEAD'); } catch { inGit = false; } // no git history here (a local copy): only the lists are checked
+if (inGit && lists.length && git('rev-parse', '--is-shallow-repository') === 'true') stop('releases', 'the checkout has no whole history, so nobody can say that a release did not change (fetch-depth: 0)');
+if (inGit) for (const f of new Set(git('log', '--no-renames', '--diff-filter=A', '--name-only', '--format=', '--', 'site').split('\n').filter((f) => RELEASE.test(f)))) {
+  const p = dirname(f), first = git('log', '--no-renames', '--diff-filter=A', '--format=%H', '--', f).split('\n').at(-1);
+  const now = [git('diff', '--no-renames', '--name-only', first, '--', p), git('ls-files', '--others', '--', p)].join('\n').split('\n').filter(Boolean);
+  if (now.length) stop(p, `a release never changes. Not as in ${first.slice(0, 7)}, which added it: ${now.join(', ')}`);
+}
+for (const f of lists) {
+  const p = dirname(f), odd = readdirSync(p, { recursive: true, withFileTypes: true }).filter((x) => !x.isFile() && !x.isDirectory()).map((x) => x.name);
+  if (odd.length) stop(p, `a release holds files only, and no links: ${odd.join(', ')}`);
+  const to = join('_site', p.slice('site'.length)), want = JSON.parse(readFileSync(f, 'utf8')).sha256;
+  // before any file is read: a name in the list stays inside the release
+  const out = Object.keys(want).filter((x) => x.includes('\\') || x.includes(':') || x.split('/').some((n) => n === '' || n === '.' || n === '..'));
+  if (out.length) stop(p, `names in files.json that do not stay inside the release: ${out.map((x) => JSON.stringify(x)).join(', ')}`);
+  rmSync(to, { recursive: true, force: true }); cpSync(p, to, { recursive: true });
+  const got = readdirSync(to, { recursive: true, withFileTypes: true }).filter((x) => x.isFile()).map((x) => join(x.parentPath, x.name).slice(to.length + 1)).filter((x) => x !== 'files.json');
+  const bad = [...new Set([...got, ...Object.keys(want)])].filter((x) => !existsSync(join(to, x)) || createHash('sha256').update(readFileSync(join(to, x))).digest('hex') !== want[x]);
+  if (bad.length) stop(p, `not as in its files.json: ${bad.join(', ')}`);
+}
+if (lists.length) console.log(`releases, byte for byte: ${lists.length}`);
 console.log(`built _site: ${version} · ${commit} · ${date}, chip and top bar on ${n} pages, ${changes.length} changes${stamped ? `, assets ?v=${stamped.id}` : ''}`);

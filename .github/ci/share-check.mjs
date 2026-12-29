@@ -11,7 +11,8 @@ const NEED = ['og:title', 'og:description', 'og:url', 'og:type', 'og:site_name',
 // The seed's own neutral card: allowed so a new site deploys, but the site's agent replaces it with the owner's.
 const SEED_CARD = 'sovereignwebsite-seed-card'; // a JPEG comment in the seed's card
 const errors = [], notes = [];
-const pages = []; const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.html')) pages.push(p); } };
+const part = (p) => { const r = /^(.*?[\\/]v\d+\.\d+\.\d+)[\\/]/.exec(p)?.[1]; return !!r && existsSync(join(r, 'files.json')) && !/<(?:html|head|body|script|meta|link|base|iframe|object|embed|svg|math|form|style|!doctype)\b|[\s"'\/]on[a-z]+\s*=|javascript:/i.test(readFileSync(p, 'utf8')); }; // a true fragment in a release, the template of a component. With any of these it is checked as a page
+const pages = []; const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.html') && !part(p)) pages.push(p); } };
 walk(dir);
 const meta = (h, k) => { const m = h.match(new RegExp(`<meta\\s+(?:property|name)="${k.replace(/[.:]/g, '\\$&')}"\\s+content="([^"]*)"`, 'i')); return m ? m[1] : null; };
 function jpegSize(b) {
