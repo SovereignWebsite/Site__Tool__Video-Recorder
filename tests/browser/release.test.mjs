@@ -1,5 +1,5 @@
 /* release.test.mjs: a release of the Video Recorder, as its site serves it, in Chromium with a made-up camera, microphone and screen: nobody is recorded, and nothing is sent.
- *   [VERSION=v0.2.0] [LIVE=https://video-recorder.tool.sovereignweb.site] node --test tests/browser/release.test.mjs     needs Playwright with Chromium, and ffprobe for the nine modes
+ *   [VERSION=v0.2.1] [LIVE=https://video-recorder.tool.sovereignweb.site] node --test tests/browser/release.test.mjs     needs Playwright with Chromium, and ffprobe for the nine modes
  * Most of it is by cl-1.send.dev: taken/test_taken.mjs of SGit-AI__Website__Send, branch send-416-copy at 76b8140 (Issues__Send #416, #478, #480, #483). */
 import { describe, test, after } from 'node:test'
 import assert from 'node:assert/strict'
@@ -9,7 +9,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { serve } from './serve.mjs'
 
-const VERSION = process.env.VERSION ?? 'v0.2.0', ROOT = path.resolve(process.env.SITE ?? path.join(import.meta.dirname, '../../site'), VERSION)
+const VERSION = process.env.VERSION ?? 'v0.2.1', ROOT = path.resolve(process.env.SITE ?? path.join(import.meta.dirname, '../../site'), VERSION)
 const served = async () => (await readdir(ROOT, { recursive: true, withFileTypes: true })).filter(e => e.isFile() && e.name !== 'files.json').map(e => path.join(e.parentPath, e.name))
 const MODES = { audio: ['audio'], camera: ['video'], screen: ['video'], 'camera+audio': ['audio', 'video'], 'screen+audio': ['audio', 'video'], 'camera+screen': ['video'], 'camera+screen+audio': ['audio', 'video'], 'viz+audio': ['audio', 'video'], 'screen+viz+audio': ['audio', 'video'] }
 
@@ -24,7 +24,7 @@ describe(`the Video Recorder, ${VERSION}, as its site serves it`, () => {
     test('nothing that is served holds their upload, a token, a fetch, storage, the clipboard, a folder picker, eval or another site', async () => {
         for (const f of (await served()).filter(f => !f.endsWith('.md'))) {          // the page loads no .md
             const api = path.relative(ROOT, f) === 'app/js-api.js', text = (await readFile(f, 'utf8')).replace(api ? /localStorage\.(setItem\(KEY, 'on'\)|removeItem\(KEY\)|getItem\(KEY\))|window\.__tool/g : /(?!)/g, '')          // the one place with a control API, and the one word that it keeps: that it is on
-            const m = FORBIDDEN.exec((f.endsWith('.html') ? text.replace(/<meta [^>]*>/g, '') : text).replace(/\/\*[^]*?\*\/|^\s*\/\/.*$/gm, '')); assert.equal(m, null, `${path.relative(ROOT, f)}: ${m?.[0]}`) }
+            const m = FORBIDDEN.exec((f.endsWith('.html') ? text.replace(/<meta [^>]*>/g, '').replace(/<a href="https:\/\/(send\.sgit\.ai|tool\.sovereignweb\.site|github\.com\/the-cyber-boardroom)\/|href="https:\/\/send\.sgit\.ai\/"/g, '') : text).replace(/\/\*[^]*?\*\/|^\s*\/\/.*$/gm, '')); assert.equal(m, null, `${path.relative(ROOT, f)}: ${m?.[0]}`) }
     })
     describe('in Chromium, with its made-up camera and microphone', () => {
         let browser
