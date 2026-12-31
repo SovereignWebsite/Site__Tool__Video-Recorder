@@ -1,0 +1,84 @@
+/* easy.js: the first screen, in plain words (Issues__Send #1129): what to record, one large button, and then save it or send it. "More choices" shows the
+ * whole recorder, as it was. It presses the same buttons as the person does there, as js-api.js does, so there is one state. The JS API is not changed.
+ *   - ?view=all in the address opens the whole recorder; so does a JS API that is on, because a program may use every setting
+ *   - "My screen" is there only where the browser can share a screen, which no phone does today */
+import { config, state } from '../engines/sg-recorder/recorder-pipeline.js'
+import { SGA_RECORDER as EV } from '../engines/sg-recorder/recorder-events.js'
+import { isCameraSupported, isScreenSupported } from '../engines/sg-capture/sg-capture.js'
+import { unsaved, askDiscard } from './ui-recording-tab.js'
+import { apiOn } from './js-api.js'
+import { t, otherLanguage, lang } from './words.js'
+
+const $ = id => document.getElementById(id)
+function h(tag, props = {}, ...kids) { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (k === 'text') el.textContent = v; else el.setAttribute(k, v); el.append(...kids.filter(Boolean)); return el }
+function icon(...paths) {
+    const NS = document.querySelector('.vr-logo').namespaceURI, svg = document.createElementNS(NS, 'svg'); for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', 'aria-hidden': 'true', class: 'vr-icon' })) svg.setAttribute(k, v)
+    for (const d of paths) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); svg.append(p) } return svg
+}
+
+const KINDS = [
+    { id: 'self', name: 'Myself', of: 'Camera and voice', ok: isCameraSupported, screen: false, cam: 'camera', asks: 'Your browser will ask for the camera and the microphone. Allow them.', refused: 'The browser did not get the camera or the microphone. Allow them for this page, and start again.', icon: ['M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8Z', 'M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'] },
+    { id: 'voice', name: 'My voice', of: 'Sound only', ok: isCameraSupported, screen: false, cam: 'none', asks: 'Your browser will ask for the microphone. Allow it.', refused: 'The browser did not get the microphone. Allow it for this page, and start again.', icon: ['M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0Z', 'M5 11a7 7 0 0 0 14 0', 'M12 18v3'] },
+    { id: 'screen', name: 'My screen', of: 'Screen and voice', ok: isScreenSupported, screen: true, cam: 'none', asks: 'Your browser will ask what to share. All of it is recorded, so choose one tab or one window.', refused: 'Nothing was shared, or the microphone was not allowed. Start again.', icon: ['M3 5h18v11H3Z', 'M8 20h8', 'M12 16v4'] },
+]
+const WHY = { NotFoundError: 'No camera or no microphone was found.', OverconstrainedError: 'No camera or no microphone was found.', NotReadableError: 'Another program is using the camera or the microphone. Close it, and start again.' }
+
+const can = KINDS.filter(k => k.ok()); let kind = can[0], shown = false, clock = null
+const title = h('h2', { id: 'vr-easy-title', tabindex: '-1' }), body = h('div', { class: 'vr-easy__body' }), page = h('section', { id: 'vr-easy', class: 'vr-easy', 'aria-labelledby': 'vr-easy-title', hidden: '' }, h('div', { class: 'vr-easy__in' }, title, body))
+const button = (id, look, text, does) => { const b = h('button', { type: 'button', id, class: `vr-big ${look}`, text: t(text) }); b.addEventListener('click', does); return b }
+const say = (words, step, focus, ...kids) => { title.textContent = t(words); page.dataset.step = step; body.replaceChildren(...kids.filter(Boolean)); page.scrollTop = 0; if (focus) focus.focus() }
+const busy = () => ['requesting-permissions', 'recording', 'paused'].includes(state.status)
+
+/** Where the recording goes that was just made here, or null when the whole recorder is shown: then it gets a tab, as before (ui-shell.js). */
+export const easyPlace = () => { if (!shown) return null; const place = h('div', { class: 'vr-easy__made' }); clearInterval(clock); say('Your recording', 'made', null, place, button('vr-again', 'vr-big--plain', 'Record again', again)); title.focus(); return place }
+
+// ── What to record ──
+function choose(why = '', focus = null) {
+    if (!can.length) return say('This browser cannot record.', 'none', focus && title)
+    const asks = h('p', { class: 'vr-easy__asks', id: 'vr-easy-asks', text: t(kind.asks) }), start = button('vr-go', 'vr-big--go', 'Start recording', go), wrong = h('p', { class: 'vr-easy__wrong', role: 'alert' })
+    const cards = h('div', { class: 'vr-kinds', role: 'radiogroup', 'aria-labelledby': 'vr-easy-title' }, ...can.map(k => {
+        const box = h('input', { type: 'radio', name: 'vr-kind', value: k.id, id: `vr-kind-${k.id}` }); box.checked = k === kind; box.addEventListener('change', () => { kind = k; asks.textContent = t(k.asks); wrong.textContent = '' })
+        return h('label', { class: 'vr-kind' }, box, icon(...k.icon), h('span', {}, h('strong', { text: t(k.name) }), h('span', { text: t(k.of) })))
+    }))
+    start.setAttribute('aria-describedby', 'vr-easy-asks')
+    const other = h('a', { class: 'vr-easy__link', id: 'vr-lang', href: otherLanguage(), lang: lang === 'pt' ? 'en' : 'pt', hreflang: lang === 'pt' ? 'en' : 'pt', text: lang === 'pt' ? 'English' : 'Português' }), more = h('button', { type: 'button', class: 'vr-easy__link', id: 'vr-more', text: t('More choices') }); more.addEventListener('click', () => showAll(true))
+    say('What do you want to record?', 'choose', focus && start, cards, wrong, start, asks, h('p', { class: 'vr-easy__note', text: t('The recording stays in this browser until you save it or send it.') }), h('div', { class: 'vr-easy__foot' }, more, other)); wrong.textContent = why
+}
+
+// ── Record ──
+/** Sets the whole recorder through its own buttons, then presses its Start inside the person's press: a browser opens its list of screens only then. */
+function go() {
+    if (busy()) return
+    if ($('toggle-screen').classList.contains('mode-col__toggle--on') !== kind.screen) $('toggle-screen').click()
+    $('cam-opts').querySelector(`[data-cam="${kind.cam}"]`).click(); $('audio-opts').querySelector('[data-audio="mic"]').click(); $('rec-mode-group').querySelector('[data-value="combined"]').click()
+    say('Get ready…', 'wait', title); $('btn-record').click()
+}
+const time = () => { const s = Math.max(0, Math.floor((Date.now() - state.startedAt - state.pausedDurationMs - (state.status === 'paused' && state.lastPausedAt ? Date.now() - state.lastPausedAt : 0)) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
+function records() {
+    const clockEl = h('p', { class: 'vr-easy__time', id: 'vr-easy-time', role: 'timer', text: '0:00' }), stop = button('vr-stop', 'vr-big--stop', 'Stop', () => { stop.disabled = pause.disabled = true; title.textContent = t('One moment…'); $('btn-stop').click() })
+    const pause = button('vr-pause', 'vr-big--plain', 'Pause', () => $('btn-pause').click()), lost = h('p', { class: 'vr-easy__wrong', id: 'vr-easy-lost', role: 'alert' }); let sees = null
+    if (kind.cam === 'camera') { sees = h('video', { class: 'vr-easy__video', playsinline: '', 'aria-hidden': 'true' }); sees.muted = true; sees.srcObject = state.stream; sees.play().catch(() => {}) }
+    else sees = h('p', { class: 'vr-easy__asks', text: t(kind.screen ? 'Your screen is being recorded. Go to what you want to show, and come back here to stop.' : 'Your voice is being recorded.') })
+    say('Recording…', 'live', stop, clockEl, sees, lost, h('div', { class: 'vr-easy__two' }, stop, pause)); clearInterval(clock); clock = setInterval(() => { clockEl.textContent = time() }, 250)
+}
+async function again() {
+    const place = body.querySelector('.vr-easy__made'); if (unsaved.has(place) && !await askDiscard(t('this recording'))) return
+    unsaved.delete(place); choose('', true)
+}
+
+// ── This screen, or the whole recorder ──
+function show(easy) { shown = easy; page.hidden = !easy; document.body.classList.toggle('vr-simple', easy); $('layout-wrap').inert = easy; document.querySelector('.vr-head').hidden = easy }
+function showAll(focus) { show(false); if (focus) $('vr-fewer').focus() }
+export function initEasy() {
+    $('layout-wrap').before(page)
+    const fewer = h('button', { type: 'button', id: 'vr-fewer', class: 'vr-easy__link', text: `← ${t('Fewer choices')}` }); document.querySelector('.ctrl-panel').prepend(fewer)
+    fewer.addEventListener('click', () => { if (busy()) return; if (state.previewStream) $('btn-preview').click(); show(true); choose('', true) })
+    if (!isScreenSupported()) document.querySelector('.vr-warn').remove()          // a warning about a thing that this browser cannot do
+    window.addEventListener(EV.RECORD_ARMED, () => { fewer.disabled = true }); for (const e of [EV.RECORD_STOP, EV.RESET, EV.ERROR]) window.addEventListener(e, () => { fewer.disabled = busy() })
+    window.addEventListener(EV.RECORD_START, () => { if (shown) records() })
+    window.addEventListener(EV.RECORD_PAUSE, () => { if (shown) { title.textContent = t('Paused'); $('vr-pause').textContent = t('Go on') } }); window.addEventListener(EV.RECORD_RESUME, () => { if (shown) { title.textContent = t('Recording…'); $('vr-pause').textContent = t('Pause') } })
+    window.addEventListener(EV.TRACK_LOST, e => { if (shown && e.detail.kind === 'audio' && $('vr-easy-lost')) $('vr-easy-lost').textContent = t('The microphone stopped. The rest is recorded without sound.') })
+    window.addEventListener(EV.ERROR, e => { if (!shown || !['capture', 'stop'].includes(e.detail?.step)) return; clearInterval(clock); choose(t(e.detail.why === 'NotAllowedError' ? kind.refused : WHY[e.detail.why] ?? 'It did not start. Try again, or use another browser.'), true) })
+    if (apiOn() || new URLSearchParams(location.search).get('view') === 'all') return show(false)
+    show(true); choose()
+}

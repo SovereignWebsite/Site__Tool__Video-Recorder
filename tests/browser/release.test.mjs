@@ -1,7 +1,7 @@
 /* release.test.mjs: a release of the Video Recorder, as its site serves it, in Chromium with a made-up camera, microphone and screen: nobody is recorded, and nothing is sent.
- *   [VERSION=v0.2.2] [LIVE=https://video-recorder.tool.sovereignweb.site] node --test tests/browser/release.test.mjs     needs Playwright with Chromium, and ffprobe for the nine modes
+ *   [VERSION=v0.2.3] [LIVE=https://video-recorder.tool.sovereignweb.site] node --test tests/browser/release.test.mjs     needs Playwright with Chromium, and ffprobe for the nine modes
  * Most of it is by cl-1.send.dev: taken/test_taken.mjs of SGit-AI__Website__Send, branch send-416-copy at 76b8140 (Issues__Send #416, #478, #480, #483). */
-import { describe, test, after } from 'node:test'
+import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -9,7 +9,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { serve } from './serve.mjs'
 
-const VERSION = process.env.VERSION ?? 'v0.2.2', ROOT = path.resolve(process.env.SITE ?? path.join(import.meta.dirname, '../../site'), VERSION)
+const VERSION = process.env.VERSION ?? 'v0.2.3', ROOT = path.resolve(process.env.SITE ?? path.join(import.meta.dirname, '../../site'), VERSION)
 const served = async () => (await readdir(ROOT, { recursive: true, withFileTypes: true })).filter(e => e.isFile() && e.name !== 'files.json').map(e => path.join(e.parentPath, e.name))
 const MODES = { audio: ['audio'], camera: ['video'], screen: ['video'], 'camera+audio': ['audio', 'video'], 'screen+audio': ['audio', 'video'], 'camera+screen': ['video'], 'camera+screen+audio': ['audio', 'video'], 'viz+audio': ['audio', 'video'], 'screen+viz+audio': ['audio', 'video'] }
 
@@ -26,9 +26,9 @@ describe(`the Video Recorder, ${VERSION}, as its site serves it`, () => {
             const api = path.relative(ROOT, f) === 'app/js-api.js', text = (await readFile(f, 'utf8')).replace(api ? /localStorage\.(setItem\(KEY, 'on'\)|removeItem\(KEY\)|getItem\(KEY\))|window\.__tool/g : /(?!)/g, '').replace(path.relative(ROOT, f) === 'app/send-it.js' ? /const SEND = 'https:\/\/send\.sgit\.ai', / : /(?!)/, '')          // the one place with a control API, and the one word that it keeps: that it is on
             const m = FORBIDDEN.exec((f.endsWith('.html') ? text.replace(/<meta [^>]*>/g, '').replace(/<a href="https:\/\/(send\.sgit\.ai|tool\.sovereignweb\.site|github\.com\/the-cyber-boardroom)\/|href="https:\/\/send\.sgit\.ai\/"/g, '') : text).replace(/\/\*[^]*?\*\/|^\s*\/\/.*$/gm, '')); assert.equal(m, null, `${path.relative(ROOT, f)}: ${m?.[0]}`) }
     })
-    describe('in Chromium, with its made-up camera and microphone', () => {
+    describe('in Chromium, with its made-up camera and microphone', { concurrency: 4 }, () => {          // each test has a browser context of its own
         let browser
-        test('start', async () => {
+        before(async () => {
             chromium = (await import('playwright').catch(() => import(path.join(execFileSync('npm', ['root', '-g']).toString().trim(), 'playwright/index.mjs')))).chromium
             if (process.env.LIVE) base = `${process.env.LIVE.replace(/\/$/, '')}/${VERSION}`          // the same tests on the live site
             else { server = await serve(path.dirname(ROOT)); base = `http://localhost:${server.address().port}/${VERSION}` }
@@ -41,7 +41,7 @@ describe(`the Video Recorder, ${VERSION}, as its site serves it`, () => {
                 const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = async c => { const s = await gum(c); window.__tracks.push(...s.getTracks()); return s }
             })
             page.on('request', r => seen.requests.push(r.url())); page.on('pageerror', e => seen.faults.push(e.message))
-            await page.goto(base + '/'); await page.waitForSelector('text=● Start Recording', { timeout: 15000 })
+            await page.goto(base + '/?view=all'); await page.waitForSelector('text=● Start Recording', { timeout: 15000 })
             return { context, page, seen, live: () => page.evaluate(() => window.__tracks.filter(t => t.readyState === 'live').length) }
         }
         test('a recording: a name with markup stays words, Save gives a clean name, no track is left, no request leaves, the policy is never broken', async () => {
@@ -80,7 +80,7 @@ describe(`the Video Recorder, ${VERSION}, as its site serves it`, () => {
             await page.goto(`http://127.0.0.1:${framer.address().port}/`); const frame = page.frameLocator('iframe'); await frame.locator('text=does not work inside another page').waitFor({ timeout: 15000 })
             assert.equal(await frame.locator('text=● Start Recording').count(), 0); assert.equal(await frame.locator('button, input, video').count(), 0, 'nothing to press but the link')
             const link = frame.getByRole('link', { name: 'Open it on its own' }); assert.equal(await link.getAttribute('href'), `${base}/`); assert.equal(await link.getAttribute('rel'), 'noopener noreferrer')
-            const [own] = await Promise.all([context.waitForEvent('page'), link.click()]); await own.waitForSelector('text=● Start Recording', { timeout: 15000 }); await context.close()
+            const [own] = await Promise.all([context.waitForEvent('page'), link.click()]); await own.waitForSelector('#btn-record', { state: 'attached', timeout: 15000 }); await context.close()
         })
         for (const [mode, kinds] of Object.entries(MODES)) test(`${mode}: recorded, saved, and ffprobe finds ${kinds.join(' and ')}`, async () => {
             const { context, page, seen, live } = await visit()
@@ -97,7 +97,7 @@ describe(`the Video Recorder, ${VERSION}, as its site serves it`, () => {
         })
         test('#478: at 320, 390, 820 and 1280 px, and turned, the whole of Start is seen in its panel, a tap at its middle reaches it, nothing slides sideways, no label is cut', async () => {
             for (const [w, h, turn] of [[320, 568, true], [390, 844, true], [820, 1180, true], [1280, 800, false]]) {
-                const context = await browser.newContext({ viewport: { width: w, height: h } }), page = await context.newPage(); await page.goto(base + '/'); await page.waitForSelector('#btn-record')
+                const context = await browser.newContext({ viewport: { width: w, height: h } }), page = await context.newPage(); await page.goto(base + '/?view=all'); await page.waitForSelector('#btn-record')
                 const sizes = turn ? [[w, h], [h, w], [w, h]] : [[w, h]]
                 for (const [x, y] of sizes) { await page.setViewportSize({ width: x, height: y }); await page.waitForTimeout(300); assert.deepEqual(await start(page), { whole: true, tap: true, sideways: false, cut: [] }, `${x} x ${y}`) }
                 await context.close()
@@ -112,7 +112,7 @@ describe(`the Video Recorder, ${VERSION}, as its site serves it`, () => {
             }
         })
         test('#478: on a phone the preview can be made large and given back its place', async () => {
-            const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await context.newPage(); await page.goto(base + '/'); await page.waitForSelector('#btn-record')
+            const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await context.newPage(); await page.goto(base + '/?view=all'); await page.waitForSelector('#btn-record')
             const tall = () => page.evaluate(() => Math.round(document.querySelector('[data-panel-id="t-preview"]').getBoundingClientRect().height)), was = await tall()
             await page.locator('sg-layout').locator('.sgl-collapse-btn').first().click(); await page.waitForTimeout(300); const big = await tall(); assert.ok(big > was * 2, `${was} -> ${big}`)
             await page.locator('sg-layout').locator('.sgl-collapse-btn', { hasText: '+' }).click(); await page.waitForTimeout(300); assert.equal(await tall(), was); await context.close()
@@ -188,6 +188,6 @@ describe(`the Video Recorder, ${VERSION}, as its site serves it`, () => {
                 await page.waitForTimeout(300); assert.ok(await atStart(page)); await context.close()
             }
         })
-        test('stop', async () => { await browser.close(); server?.close() })
+        after(async () => { await browser.close(); server?.close() })
     })
 })
