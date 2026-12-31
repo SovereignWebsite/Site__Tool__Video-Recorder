@@ -1,12 +1,12 @@
 /* js-api.test.mjs: the control API of the recorder (app/js-api.js, from v0.2.0), against the rules of security: off until a person turns it on, a press for every start, no film through it, nothing in a frame.
- *   [VERSION=v0.2.2] [LIVE=https://video-recorder.tool.sovereignweb.site] node --test tests/browser/js-api.test.mjs     Chromium with a made-up camera, microphone and screen: nobody is recorded */
+ *   [VERSION=v0.2.3] [LIVE=https://video-recorder.tool.sovereignweb.site] node --test tests/browser/js-api.test.mjs     Chromium with a made-up camera, microphone and screen: nobody is recorded */
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { serve } from './serve.mjs'
 
-const VERSION = process.env.VERSION ?? 'v0.2.2', ROOT = path.resolve(import.meta.dirname, '../../site'), MODES = ['audio', 'camera', 'screen', 'camera+audio', 'screen+audio', 'camera+screen', 'camera+screen+audio', 'viz+audio', 'screen+viz+audio']
+const VERSION = process.env.VERSION ?? 'v0.2.3', ROOT = path.resolve(import.meta.dirname, '../../site'), MODES = ['audio', 'camera', 'screen', 'camera+audio', 'screen+audio', 'camera+screen', 'camera+screen+audio', 'viz+audio', 'screen+viz+audio']
 let browser, server, base
 before(async () => {
     const { chromium } = await import('playwright').catch(() => import(path.join(execFileSync('npm', ['root', '-g']).toString().trim(), 'playwright/index.mjs')))
@@ -21,7 +21,7 @@ async function visit({ on = true, size = [1280, 800], deny = false } = {}) {
         window.__v = []; window.__asked = 0; window.__tracks = []; document.addEventListener('securitypolicyviolation', e => window.__v.push(e.violatedDirective))
         for (const k of ['getUserMedia', 'getDisplayMedia']) { const f = navigator.mediaDevices[k].bind(navigator.mediaDevices); navigator.mediaDevices[k] = async c => { window.__asked++; if (deny) throw new DOMException('Permission denied', 'NotAllowedError'); const s = await f(c); window.__tracks.push(...s.getTracks()); return s } }
     }, deny)
-    const page = await context.newPage(); page.on('pageerror', e => faults.push(e.message)); await page.goto(base + '/'); await page.waitForSelector('#vr-api')
+    const page = await context.newPage(); page.on('pageerror', e => faults.push(e.message)); await page.goto(base + '/?view=all'); await page.waitForSelector('#vr-api')
     if (on) await turnOn(page)
     const start = async () => { await page.evaluate(() => { window.p = __tool.startRecording(); window.p.catch(() => {}) }); await page.click('#vr-ask-yes'); return page.evaluate(() => window.p) }
     return { context, page, faults, start, live: () => page.evaluate(() => window.__tracks.filter(t => t.readyState === 'live').length), asked: () => page.evaluate(() => window.__asked) }
@@ -39,7 +39,7 @@ test('it is off at first: nothing on window, no sign, and a press by a script do
 test('the person turns it on: kept after a reload, with a sign; turned off it is gone at once, in the other tab too, and a kept reference is dead', async () => {
     const { context, page, faults, asked } = await visit(); assert.equal(await page.evaluate(() => __tool.version), VERSION)
     await page.reload(); await page.waitForFunction(() => window.__tool); assert.ok(await page.isVisible('#vr-api-sign')); assert.equal(await asked(), 0, 'nothing is opened on load')
-    const other = await context.newPage(); await other.goto(base + '/'); await other.waitForFunction(() => window.__tool)
+    const other = await context.newPage(); await other.goto(base + '/?view=all'); await other.waitForFunction(() => window.__tool)
     await page.evaluate(() => { window.held = __tool }); await turnOn(page)          // the same press turns it off
     assert.equal(await page.evaluate(() => typeof window.__tool), 'undefined'); assert.equal(await page.isVisible('#vr-api-sign'), false)
     assert.deepEqual(await page.evaluate(async () => { const out = []; for (const f of held.meta.getMethods()) try { await held[f]({ mode: 'audio' }); out.push(f) } catch (e) { if (e.code !== 'off') out.push(`${f} ${e.code}`) } return out }), [], 'every method says off')

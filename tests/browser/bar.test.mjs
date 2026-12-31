@@ -1,5 +1,5 @@
 /* bar.test.mjs: the bar of the tools at the top, light and dark, and the header of SKILL.md (from v0.2.1).
- *   [VERSION=v0.2.2] [LIVE=https://video-recorder.tool.sovereignweb.site] node --test tests/browser/bar.test.mjs */
+ *   [VERSION=v0.2.3] [LIVE=https://video-recorder.tool.sovereignweb.site] node --test tests/browser/bar.test.mjs */
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { serve } from './serve.mjs'
 
-const VERSION = process.env.VERSION ?? 'v0.2.2', ROOT = path.resolve(import.meta.dirname, '../../site')
+const VERSION = process.env.VERSION ?? 'v0.2.3', ROOT = path.resolve(import.meta.dirname, '../../site')
 let browser, server, base
 before(async () => {
     const { chromium } = await import('playwright').catch(() => import(path.join(execFileSync('npm', ['root', '-g']).toString().trim(), 'playwright/index.mjs')))
@@ -15,7 +15,7 @@ before(async () => {
     browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] })
 })
 after(async () => { await browser.close(); server?.close() })
-const visit = async (o = {}) => { const context = await browser.newContext({ permissions: ['camera', 'microphone'], ...o }), page = await context.newPage(); await page.goto(base + '/'); await page.waitForSelector('#vr-api'); return { context, page } }
+const visit = async (o = {}) => { const context = await browser.newContext({ permissions: ['camera', 'microphone'], ...o }), page = await context.newPage(); await page.goto(base + '/?view=all'); await page.waitForSelector('#vr-api'); return { context, page } }
 
 test('the menu by keyboard: Enter opens it, the arrows go round, Escape closes it and gives the focus back; a press elsewhere closes it', async () => {
     const { context, page } = await visit(), open = () => page.evaluate(() => document.querySelector('.vr-menu').open), at = () => page.evaluate(() => document.activeElement.textContent.trim())
@@ -42,6 +42,6 @@ test('light and dark: the page follows the device, and each has colours of its o
 })
 test('SKILL.md: a header that a strict reader takes: each value with a colon in it is quoted, and the licence is there', async () => {
     const head = (await readFile(path.join(ROOT, VERSION, 'SKILL.md'), 'utf8')).split('---\n')[1].trim().split('\n'), keys = {}
-    for (const l of head) { const [, k, v] = /^([a-z]+): (.+)$/.exec(l); keys[k] = v; assert.ok(/^"[^"\\]*"$/.test(v) || !/: | #|^[[{&*!|>%@`]/.test(v), l) }
+    for (const l of head) { if (l === 'metadata:') continue; if (l.startsWith('  ')) { assert.equal(l, `  version: "${VERSION.slice(1)}"`); continue } const [, k, v] = /^([a-z]+): (.+)$/.exec(l); keys[k] = v; assert.ok(/^"[^"\\]*"$/.test(v) || !/: | #|^[[{&*!|>%@`]/.test(v), l) }
     assert.equal(keys.license, 'Apache-2.0'); assert.ok(keys.name && keys.description)
 })
