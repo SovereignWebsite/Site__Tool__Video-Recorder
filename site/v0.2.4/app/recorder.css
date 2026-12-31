@@ -1,0 +1,165 @@
+/* recorder.css: ours (Issues__Send #416). The styles that their page held in a <style> of its own, and those of our recording tab, which their
+ * markup held as inline styles: the policy of the page allows only stylesheets of this site. */
+html, body { margin: 0; padding: 0; height: 100%; background: var(--rec-bg); color: var(--rec-text); font-family: system-ui, sans-serif; overflow: hidden; }
+body { display: flex; flex-direction: column; }
+.vr-head { flex: 0 0 auto; padding: 5px 14px; border-bottom: 1px solid var(--rec-border); }
+.vr-from, .vr-warn { margin: 1px 0; font-size: 12px; line-height: 1.4; color: var(--rec-muted); }
+.vr-warn { color: var(--rec-warn); }
+.vr-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#layout-wrap { flex: 1; min-height: 0; }
+.vr-note { font-size: 11px; color: var(--rec-muted); margin: 0 0 8px; line-height: 1.5; }
+.vr-good { color: var(--rec-success); }
+.vr-bad { color: var(--rec-danger); }
+.vr-warn-title { color: var(--rec-warn); }
+.vr-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.vr-select { min-width: 120px; background: var(--rec-field); border: 1px solid var(--rec-border); border-radius: 6px; color: var(--rec-text); font-size: 12px; padding: 6px 8px; cursor: pointer; }
+
+/* #478 (cg-1.send.design): on a narrow screen the two panels are stacked (patched ui-shell.js), and the controls make room: the mode groups wrap,
+ * Start has a row of its own, and no label is cut. Where both fit side by side (1100 px and wider), their layout stays as it was. */
+@media (max-width: 1099px) {
+    .mode-builder { flex-wrap: wrap; }
+    .mode-col { flex: 1 1 8rem; min-width: 8rem; }
+    .mode-col--cam { flex: 1 1 100%; }
+    .mode-col__name, .mode-col__opt { white-space: normal; overflow: visible; text-overflow: clip; }
+    .ctrl-row--actions { flex-wrap: wrap; }
+    .ctrl-row--actions .ctrl-btn--record { flex: 1 1 100%; order: -1; }
+    .ctrl-row--actions .ctrl-btn--record:disabled { flex: 1 1 auto; order: 1; }          /* while it records, Pause and Stop take its place */
+    .ctrl-btn { min-height: 44px; }
+    .ctrl-panel:has(.rec-indicator:is([data-state="preparing"], [data-state="live"], [data-state="paused"])) #row-mode { display: none; }          /* while it records the mode cannot change: Stop and the time move up */
+}
+@media (max-width: 600px) {
+    .vr-head { padding: 3px 10px; }
+    .vr-from, .vr-warn { font-size: 11px; line-height: 1.3; }
+    .ctrl-panel { gap: 10px; padding: 10px 10px 16px; }
+}
+
+/* #480 (cg-1.send.design): on a phone, after Stop the recording takes the room (patched ui-shell.js folds the controls), Save comes first with a
+ * full row, and a named button leads back to Recording. */
+@media (max-width: 1099px) {
+    .rec-tab__header { order: -2; padding: 6px 10px; }
+    .rec-tab__actions { order: -1; max-height: none; padding: 8px 10px; gap: 8px; border-top: 0; border-bottom: 1px solid var(--rec-border); }
+    .rec-tab__section-title { margin-bottom: 4px; }
+    .rec-dl-btns { flex-direction: column; flex-wrap: nowrap; }
+    .rec-dl-btns .rec-btn, .vr-back { width: 100%; min-height: 44px; margin-top: 6px; }
+    .rec-dl-btns .rec-btn { margin-top: 0; }
+    .rec-tab__player { min-height: 48px; }
+    .vr-wide-only { display: none; }
+}
+@media (min-width: 1100px) { .vr-narrow-only { display: none; } }
+@media (max-width: 1099px) and (max-height: 500px) {          /* a phone turned sideways: the header takes one line each, and Save and the way back share a row */
+    .vr-from, .vr-warn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rec-tab__actions .rec-tab__section { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+    .rec-tab__actions .rec-tab__section-title { flex: 1 1 100%; margin: 0; }
+    .rec-tab__actions .rec-dl-btns, .rec-tab__actions .vr-back { flex: 1 1 0; margin-top: 0; }
+}
+
+/* #483: the question before a clip that is not saved is discarded */
+.vr-dialog { margin: auto; max-width: min(26rem, calc(100vw - 2rem)); padding: 16px; border: 1px solid var(--rec-border); border-radius: 10px; background: var(--rec-card); color: var(--rec-text); }
+.vr-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.vr-dialog h2 { margin: 0 0 8px; font-size: 16px; overflow-wrap: anywhere; }
+.vr-dialog p { margin: 0 0 14px; font-size: 13px; color: var(--rec-muted); line-height: 1.4; }
+.vr-dialog .rec-btn { flex: 1 1 8rem; min-height: 44px; }
+.vr-framed { padding: 14px; font-size: 16px; }
+.vr-framed a { color: var(--rec-link); }
+
+/* the JS API (js-api.js): its switch, and the sign while it is on */
+.vr-api-switch { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 14px; cursor: pointer; }
+.vr-api-switch input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: #0f766e; }
+#vr-api .vr-note { font-size: 13px; }
+#vr-api a { color: var(--rec-link); }
+.vr-api-sign { display: inline-block; font-size: 12px; white-space: nowrap; padding: 0 6px; border: 1px solid currentColor; border-radius: 4px; color: var(--rec-warn); font-weight: 600; }
+.vr-api-sign[hidden] { display: none; }
+.vr-dialog .rec-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* the bar of the tools: where one is, the way to the others, and Send (cl-1.send.design, 29 December 2026) */
+.vr-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 14px; border-top: 4px solid #0f766e; border-bottom: 1px solid var(--rec-border); background: var(--rec-card); }
+.vr-bar h1 { font-size: 18px; line-height: 1.2; letter-spacing: -0.01em; }
+.vr-bar a { color: inherit; text-decoration: none; }
+.vr-by { margin-left: auto; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.vr-by span { font-size: 13px; color: var(--rec-muted); }
+.vr-by svg { display: block; }
+.sg-logo__two { color: var(--rec-logo); }
+.vr-by .vr-bird { display: none; }
+.vr-menu { position: relative; }
+.vr-menu summary { list-style: none; cursor: pointer; display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--rec-border); border-radius: 8px; font-size: 14px; font-weight: 600; }
+.vr-menu summary::-webkit-details-marker { display: none; }
+.vr-menu summary::after { content: '▾'; margin-left: 6px; color: var(--rec-muted); }
+.vr-menu nav { position: absolute; z-index: 1000; top: calc(100% + 6px); left: 0; width: min(290px, calc(100vw - 20px)); max-height: calc(100dvh - 80px); overflow-y: auto; padding: 8px; border: 1px solid var(--rec-border); border-radius: 12px; background: var(--rec-card); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35); }
+.vr-menu nav a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; font-size: 15px; }
+.vr-menu nav a:hover { background: var(--rec-raise-2); }
+.vr-menu nav a[aria-current] { background: var(--rec-raise); font-weight: 600; }
+.vr-menu nav p { margin: 8px 12px 2px; font-size: 12px; color: var(--rec-muted); line-height: 1.4; }
+.vr-menu nav p a { display: inline; padding: 0; min-height: 0; font-size: inherit; text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--rec-focus); outline-offset: 2px; }
+.vr-menu nav a:focus-visible { outline-offset: -3px; }
+@media (max-width: 600px) {
+    .vr-bar { gap: 8px; padding: 2px 10px; min-height: 48px; }
+    .vr-by span, .vr-by .vr-logo { display: none; }
+    .vr-by .vr-bird { display: block; }
+    .vr-by { min-width: 44px; justify-content: center; }
+    .vr-bar h1 { font-size: 17px; }
+}
+
+/* "Send it" beside Save (send-it.js) */
+.vr-hand { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+.vr-send { border-color: var(--rec-accent); }
+.vr-send-says { margin: 6px 0 0; font-size: 13px; }
+.vr-send-says:empty { display: none; }
+@media (max-width: 1099px) {
+    .vr-hand { flex-wrap: nowrap; }
+    .vr-hand > * { flex: 1 1 0; }
+    .vr-send { min-height: 44px; margin-top: 0; }
+}
+
+/* the first screen (easy.js, #1129). The whole recorder keeps its size behind it, so that its panels are ready; it is not seen, and not reached by the keyboard (inert) */
+[hidden] { display: none !important; }
+.vr-simple #layout-wrap { position: fixed; inset: 0; z-index: -1; visibility: hidden; }
+.vr-easy { flex: 1; min-height: 0; overflow-y: auto; }
+.vr-easy__in { box-sizing: border-box; max-width: 34rem; margin: 0 auto; padding: 20px 16px 24px; }
+.vr-easy h2 { margin: 0 0 16px; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+.vr-easy h2:focus { outline: none; }
+.vr-kinds { display: grid; gap: 10px; }
+.vr-kind { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 16px; border: 2px solid var(--rec-border); border-radius: 14px; background: var(--rec-card); cursor: pointer; }
+.vr-kind:has(:checked) { border-color: var(--rec-accent); background: var(--rec-raise); }
+.vr-kind:has(:focus-visible) { outline: 3px solid var(--rec-focus); outline-offset: 2px; }
+.vr-kind input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.vr-kind strong { display: block; font-size: 1.125rem; }
+.vr-kind strong + span { font-size: 0.9375rem; color: var(--rec-muted); }
+.vr-icon { flex: 0 0 auto; width: 32px; height: 32px; fill: none; stroke: var(--rec-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vr-big { box-sizing: border-box; width: 100%; min-height: 60px; padding: 10px 18px; border: 2px solid transparent; border-radius: 14px; font: inherit; font-size: 1.25rem; font-weight: 700; cursor: pointer; }
+.vr-big:disabled { opacity: 0.5; cursor: default; }
+.vr-big--go { margin-top: 16px; background: #0f766e; color: #fff; }
+.vr-big--stop { background: #b91c1c; color: #fff; }
+.vr-big--plain { border-color: var(--rec-border); background: var(--rec-card); color: var(--rec-text); font-size: 1.0625rem; }
+#vr-see { margin-top: 10px; }
+.vr-easy__asks, .vr-easy__note { margin: 12px 0 0; font-size: 1rem; line-height: 1.45; }
+.vr-easy__note { font-size: 0.9375rem; color: var(--rec-muted); }
+.vr-easy__wrong { margin: 12px 0 0; font-size: 1rem; line-height: 1.45; color: var(--rec-danger); }
+.vr-easy__wrong:empty { display: none; }
+.vr-easy__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 12px; }
+.vr-easy__link { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--rec-link); font: inherit; font-size: 1rem; text-decoration: underline; cursor: pointer; }
+.vr-easy__link:disabled { opacity: 0.5; cursor: default; }
+.vr-easy__time { margin: 0 0 12px; font-size: 2.5rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.vr-easy[data-step="live"] h2::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 10px; border-radius: 50%; background: #dc2626; }
+.vr-easy__video { display: block; width: 100%; max-height: 46vh; max-height: 46dvh; border-radius: 14px; background: #000; object-fit: contain; }
+.vr-easy__two { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-top: 16px; }
+.vr-easy__two .vr-big { margin-top: 0; padding: 10px 8px; }
+.vr-easy[data-step="see"] .vr-easy__two { display: flex; flex-wrap: wrap; } #vr-easy .vr-easy__two #vr-go { flex: 2 1 10rem; } #vr-back { flex: 1 1 5rem; }
+.vr-easy__made { margin-bottom: 14px; }
+.vr-easy__made .rec-tab { display: flex; flex-direction: column; height: auto; overflow: visible; background: none; }
+.vr-easy__made .rec-tab__header, .vr-easy__made .rec-tab__section-title { display: none; }
+.vr-easy__made .rec-tab__player { order: -3; flex: 0 0 auto; height: 40vh; height: 40dvh; min-height: 140px; border-radius: 14px; overflow: hidden; }
+.vr-easy__made .rec-tab__player--sound { height: 90px; min-height: 90px; }
+.vr-easy__made .rec-tab__actions { order: 0; max-height: none; padding: 14px 0 0; border: 0; background: none; }
+.vr-easy__made .vr-hand { flex-direction: column; gap: 10px; }
+.vr-easy__made .rec-btn { width: 100%; min-height: 60px; margin: 0; border-radius: 14px; font-size: 1.125rem; }
+.vr-easy__made .vr-note { margin: 10px 0 0; font-size: 0.9375rem; display: block; }
+.vr-easy__made .vr-note:empty { display: none; }
+@media (max-height: 500px) and (orientation: landscape) { .vr-kinds { grid-auto-flow: column; grid-auto-columns: 1fr; } .vr-kind { padding: 8px; gap: 8px; } .vr-easy__in { max-width: 44rem; padding-top: 10px; } .vr-easy h2 { margin-bottom: 8px; } .vr-easy__video { max-height: 34vh; max-height: 34dvh; } .vr-easy__time { margin-bottom: 8px; font-size: 1.75rem; }
+    .vr-easy__two { margin-top: 10px; } .vr-easy__made .rec-tab__actions .rec-tab__section { display: block; } .vr-easy__made .vr-hand { flex-direction: row; } .vr-easy__made .rec-tab__player { min-height: 110px; } }
+
+/* #1129: in the whole recorder, on a phone or with a finger, each switch can be tapped (44 px); the size says nothing before there is one */
+@media (max-width: 1099px), (pointer: coarse) {
+    .mode-col__toggle, .mode-col__opt, .ctrl-toggle, .ctrl-select, .ctrl-options__summary, .vr-select { min-height: 44px; }
+    .mode-col__toggle, .mode-col__opt, .ctrl-toggle { font-size: 13px; }
+}

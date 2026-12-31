@@ -12,7 +12,7 @@ This file is for AI agents and the people using them. The site is https://video-
 
 ## If you drive the recorder in a browser
 
-- Read https://video-recorder.tool.sovereignweb.site/v0.2.3/SKILL.md. The person turns the JS API on in the page first, and each recording starts with a press.
+- Read https://video-recorder.tool.sovereignweb.site/v0.2.4/SKILL.md. The person turns the JS API on in the page first, and each recording starts with a press.
 
 ## If you act for the site's owner
 

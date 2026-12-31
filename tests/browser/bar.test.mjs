@@ -1,5 +1,5 @@
 /* bar.test.mjs: the bar of the tools at the top, light and dark, and the header of SKILL.md (from v0.2.1).
- *   [VERSION=v0.2.3] [LIVE=https://video-recorder.tool.sovereignweb.site] node --test tests/browser/bar.test.mjs */
+ *   [VERSION=v0.2.4] [LIVE=https://video-recorder.tool.sovereignweb.site] node --test tests/browser/bar.test.mjs */
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { serve } from './serve.mjs'
 
-const VERSION = process.env.VERSION ?? 'v0.2.3', ROOT = path.resolve(import.meta.dirname, '../../site')
+const VERSION = process.env.VERSION ?? 'v0.2.4', ROOT = path.resolve(import.meta.dirname, '../../site')
 let browser, server, base
 before(async () => {
     const { chromium } = await import('playwright').catch(() => import(path.join(execFileSync('npm', ['root', '-g']).toString().trim(), 'playwright/index.mjs')))
