@@ -1,0 +1,18 @@
+/* theme.css: every colour of the recorder, light and dark, near those of SGit Send. Nothing else here. */
+:root {
+    color-scheme: light dark;
+    --rec-bg: #f7faf9; --rec-card: #ffffff; --rec-surface: #ffffff; --rec-border: #cddad6; --rec-text: #0d1628; --rec-muted: #4b5a68;
+    --rec-accent: #0f766e; --rec-link: #0f766e; --rec-logo: #0f766e; --rec-focus: #0f766e; --rec-danger: #b91c1c; --rec-success: #0f766e; --rec-warn: #92400e;
+    --rec-field: #ffffff; --rec-raise-0: #f1f6f4; --rec-raise: #e6efec; --rec-raise-2: #d8e6e2; --rec-radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --rec-bg: #081420; --rec-card: #0b1a29; --rec-surface: #0f2132; --rec-border: #2b4257; --rec-text: #f1f5f9; --rec-muted: #a9b8c6;
+        --rec-accent: #5eead4; --rec-link: #5eead4; --rec-logo: #5eead4; --rec-focus: #5eead4; --rec-danger: #f87171; --rec-success: #5eead4; --rec-warn: #fbbf24;
+        --rec-field: #0b1a29; --rec-raise-0: #0d1e2e; --rec-raise: #173048; --rec-raise-2: #1f3d59;
+    }
+}
+sg-layout {
+    --sgl-bg: var(--rec-bg); --sgl-surface: var(--rec-surface); --sgl-surface-hover: var(--rec-raise); --sgl-border: var(--rec-border);
+    --sgl-accent: var(--rec-accent); --sgl-text: var(--rec-text); --sgl-text-muted: var(--rec-muted);
+}
